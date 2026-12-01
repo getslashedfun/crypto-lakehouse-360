@@ -24,6 +24,18 @@ Workspace: `https://dbc-9cb395bf-ae37.cloud.databricks.com` (conta Free Edition 
 | 11 | Teste da ponte A (storage credential + external location) e, se falhar, B | [juntos] | ADR-004 escrito |
 | 12 | `docs/decisions.md` com ADR 001 a 004 | [juntos] | arquivo no repo |
 
+## Pendências
+
+- **MFA no root da AWS:** a conta nasceu no "Moonshot Mode" (console simplificado). A página de credenciais pede "Ativar recursos avançados" e o Perfil não tem MFA. Não ativar nada antes de confirmar que não muda o Free Plan (US$ 100 de crédito, 182 dias em 25/11/2026).
+
+- **AWS Budgets:** indisponível no Moonshot Mode (nem na busca nem no Faturamento). Risco baixo: no Free Plan não há cobrança no cartão sem mudar de plano; o limite são os créditos. Controle real = não migrar para plano pago sem querer.
+
+- **Passo 9 feito (25/11):** bucket `crypto360-landing-9n1ace` em us-east-2, privado, versionado, SSE-S3, lifecycle `limpa-versoes-antigas` (versões antigas 30 dias, uploads incompletos 7 dias).
+
+- **Passo 10 bloqueado (25/11):** no Moonshot Mode, "Provedores de identidade" (OIDC) exige "Ativar recursos avançados". Segundo o FAQ do Free Tier, a ativação **não tem volta para o Free plan**. CloudShell indisponível até a verificação da conta terminar (até 2 dias). Decisão: não ativar; retestar CloudShell e chaves de usuário IAM depois da verificação.
+
+- **Decisão D3 (01/12):** em 01/12 o CloudShell continuava com "verificação em andamento" (6 dias, prazo era 2). Conforme combinado, a **landing passa a ser o volume `crypto360.landing.raw`** e o coletor roda como Job do Databricks. O S3 fica como laboratório e destino opcional do coletor (`destino = volume | s3`), testado com moto. Retomar a ponte S3 quando a conta for verificada. Registrar na ADR-004.
+
 ## Aceite do sprint
 
 - Bundle implantado pelo CLI; catálogo, schemas e volume existem.
