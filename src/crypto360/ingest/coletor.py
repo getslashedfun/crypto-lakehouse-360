@@ -2,9 +2,8 @@
 import json                                   # converte objetos Python em texto JSON
 import uuid                                   # gera identificadores únicos
 from datetime import datetime, timezone
-from pathlib import Path                      # monta caminhos de pasta e arquivo
-
 from crypto360.ingest.binance import URL_KLINES, fetch_klines
+from crypto360.ingest.destino import salvar_texto
 
 UM_DIA_MS = 24 * 60 * 60 * 1000               # 1 dia em milissegundos
 
@@ -26,19 +25,13 @@ def montar_envelope(run_id, agora, symbol, interval, start_ms, end_ms, velas):
 
 
 def gravar(base, envelope):
-    """Grava o envelope em um arquivo NOVO e devolve o caminho."""
+    """Monta o caminho e grava o envelope em um arquivo NOVO."""
     data = envelope["requisitado_em"][:10]    # os 10 primeiros caracteres: 2026-12-16
-    pasta = (
-        Path(base) / "binance" / "klines"     # no Path, a barra / junta pastas
-        / f"symbol={envelope['symbol']}"
-        / f"interval={envelope['interval']}"
-        / f"date={data}"
+    caminho = (
+        f"binance/klines/symbol={envelope['symbol']}"
+        f"/interval={envelope['interval']}/date={data}/{envelope['run_id']}.json"
     )
-    pasta.mkdir(parents=True, exist_ok=True)  # cria as pastas que faltarem
-    arquivo = pasta / f"{envelope['run_id']}.json"
-    with open(arquivo, "x", encoding="utf-8") as f:   # "x" = só cria; se já existir, dá erro
-        json.dump(envelope, f)
-    return arquivo
+    return salvar_texto(base, caminho, json.dumps(envelope))
 
 
 def coletar(base, symbols, interval="1h", dias=2):
