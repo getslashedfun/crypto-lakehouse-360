@@ -1,0 +1,26 @@
+# Job do coletor de velas (Sprint 1)
+resources:
+  jobs:
+    coletor_klines:                      # nome usado em "bundle run coletor_klines"
+      name: crypto360_coletor_klines     # nome que aparece em Jobs & Pipelines
+      schedule:                          # agendamento por horário (cron)
+        quartz_cron_expression: "0 5 0/4 * * ?"   # 00:05, 04:05, 08:05... a cada 4 horas
+        timezone_id: UTC
+        pause_status: UNPAUSED           # no target dev os agendamentos nascem pausados; aqui ligamos
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}    # avisa quem fez o deploy, sem expor o e-mail no Git
+      parameters:                        # parâmetros do JOB: chegam como widgets no notebook
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: symbols
+          default: BTCUSDT,ETHUSDT
+        - name: dias
+          default: "2"
+      tasks:
+        - task_key: coletar_klines
+          max_retries: 2                       # se falhar, repete a tarefa até 2 vezes
+          min_retry_interval_millis: 60000     # espera 1 minuto entre as tentativas
+          timeout_seconds: 900                 # cancela se passar de 15 minutos
+          notebook_task:
+            notebook_path: ../src/coletor_klines.py

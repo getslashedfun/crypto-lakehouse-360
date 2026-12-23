@@ -1,0 +1,20 @@
+# Job da carga histórica (Sprint 1). Sem schedule: roda só quando você manda.
+resources:
+  jobs:
+    carga_historica:                           # nome usado em "bundle run carga_historica"
+      name: crypto360_carga_historica
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: symbols
+          default: BTCUSDT,ETHUSDT
+        - name: inicio
+          default: "2024-01"
+        - name: fim
+          default: ""                          # vazio = último mês encerrado
+      tasks:
+        - task_key: carregar_historico
+          max_retries: 1                       # repetir é seguro: os meses já gravados são pulados
+          timeout_seconds: 1800                # cancela se passar de 30 minutos
+          notebook_task:
+            notebook_path: ../src/carga_historica.py

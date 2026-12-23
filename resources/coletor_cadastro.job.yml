@@ -1,0 +1,24 @@
+# Job do cadastro dos ativos: uma foto por dia (Sprint 1)
+resources:
+  jobs:
+    coletor_cadastro:                          # nome usado em "bundle run coletor_cadastro"
+      name: crypto360_coletor_cadastro
+      schedule:
+        quartz_cron_expression: "0 15 0 * * ?"   # todo dia às 00:15 UTC (21:15 em Brasília)
+        timezone_id: UTC
+        pause_status: UNPAUSED
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: symbols
+          default: BTCUSDT,ETHUSDT
+      tasks:
+        - task_key: coletar_cadastro
+          max_retries: 2                       # se falhar, repete até 2 vezes
+          min_retry_interval_millis: 60000     # espera 1 minuto entre as tentativas
+          timeout_seconds: 900                 # cancela se passar de 15 minutos
+          notebook_task:
+            notebook_path: ../src/coletor_cadastro.py
