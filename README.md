@@ -42,6 +42,7 @@ Sprint 0 (fundação) concluído. Sprint 1 em andamento.
 
 ## Documentação
 
+- [Documentação funcional e técnica](docs/documentacao.md)
 - [Plano do projeto v2 (PDF)](docs/Documentacao_Crypto_Lakehouse_360_v2.pdf)
 - [Roteiro do Sprint 0](docs/sprint-0.md)
 - [Decisões de arquitetura (ADR)](docs/decisions.md)
