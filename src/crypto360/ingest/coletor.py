@@ -2,6 +2,7 @@
 import json                                   # converte objetos Python em texto JSON
 import uuid                                   # gera identificadores únicos
 from datetime import datetime, timezone
+
 from crypto360.ingest.binance import URL_KLINES, fetch_klines
 from crypto360.ingest.destino import salvar_texto
 
