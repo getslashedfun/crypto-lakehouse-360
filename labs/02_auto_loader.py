@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # OBJETIVO: carregar os mesmos arquivos de velas com o Auto Loader, o terceiro jeito.
 # SPRINT 2 · Laboratório: as tabelas ficam no schema "lab", separadas da Bronze de verdade.
 
@@ -16,8 +20,14 @@ spark.sql("CREATE VOLUME IF NOT EXISTS crypto360.lab.controle COMMENT 'Checkpoin
 from pyspark.sql.functions import col, current_timestamp
 
 
+def contar():
+    """Conta as linhas da tabela; devolve 0 se ela ainda não existe."""
+    return spark.table(TABELA).count() if spark.catalog.tableExists(TABELA) else 0
+
+
 def carregar():
     """Carrega só os arquivos novos e devolve quantas linhas entraram."""
+    antes = contar()                                           # linhas antes da carga
     leitura = (
         spark.readStream                                       # leitura incremental: só o que é novo
         .format("cloudFiles")                                  # cloudFiles é o nome técnico do Auto Loader
@@ -37,7 +47,7 @@ def carregar():
         .toTable(TABELA)
     )
     carga.awaitTermination()                                   # espera a carga terminar
-    return sum(p["numInputRows"] for p in carga.recentProgress)
+    return contar() - antes                                    # linhas depois menos linhas antes
 
 # COMMAND ----------
 
